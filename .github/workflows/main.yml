@@ -42,6 +42,7 @@ jobs:
         run: |
           npm install
           npm install -g eas-cli
+          eas init --account arifshah9876 --non-interactive || true
           eas build --platform android --profile preview --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

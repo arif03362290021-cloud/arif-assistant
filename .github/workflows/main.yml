@@ -9,10 +9,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Fix folders
+      - name: Make clean app
         run: |
-          cp app.json/app.json package.json/app.json
-          cat > package.json/package.json <<'EOF'
+          rm -rf clean
+          mkdir clean
+          cat > clean/package.json <<'EOF'
           {
             "name": "arif-assistant",
             "version": "1.0.0",
@@ -29,16 +30,28 @@ jobs:
             "private": true
           }
           EOF
-          cat > package.json/eas.json <<'EOF'
+          cat > clean/app.json <<'EOF'
           {
-            "build": {
-              "preview": { "android": { "buildType": "apk" } },
-              "production": {}
+            "expo": {
+              "name": "Arif Assistant",
+              "slug": "arif-assistant",
+              "version": "1.0.0",
+              "orientation": "portrait",
+              "scheme": "arifassistant",
+              "android": { "package": "com.arif.assistant", "permissions": ["RECORD_AUDIO"] },
+              "plugins": [[ "@react-native-voice/voice", { "microphonePermission": "Allow Arif Assistant to listen" } ]]
             }
           }
           EOF
+          cat > clean/eas.json <<'EOF'
+          { "build": { "preview": { "android": { "buildType": "apk" } }, "production": {} } }
+          EOF
+          cat > clean/App.js <<'EOF'
+          import { Text, View } from 'react-native';
+          export default function App() { return (<View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Arif Assistant - Hello</Text></View>); }
+          EOF
       - name: Build
-        working-directory: package.json
+        working-directory: clean
         run: |
           npm install
           npm install -g eas-cli
@@ -46,7 +59,3 @@ jobs:
           eas build --platform android --profile preview --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-apk
-          path: package.json/*.apk

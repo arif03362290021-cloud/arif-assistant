@@ -9,6 +9,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
       - name: Make clean app
         run: |
           rm -rf clean
@@ -43,19 +48,19 @@ jobs:
             }
           }
           EOF
-          cat > clean/eas.json <<'EOF'
-          { "build": { "preview": { "android": { "buildType": "apk" } }, "production": {} } }
-          EOF
           cat > clean/App.js <<'EOF'
           import { Text, View } from 'react-native';
           export default function App() { return (<View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Arif Assistant - Hello</Text></View>); }
           EOF
-      - name: Build
+      - name: Build APK locally
         working-directory: clean
         run: |
           npm install
-          npm install -g eas-cli
-          eas init --account arifshah9876 --non-interactive || true
-          eas build --platform android --profile preview --non-interactive
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          npx expo prebuild --platform android --clean
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-apk
+          path: clean/android/app/build/outputs/apk/debug/app-debug.apk

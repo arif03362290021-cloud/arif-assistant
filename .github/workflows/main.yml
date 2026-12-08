@@ -9,8 +9,34 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install -g eas-cli
-      - run: npm install
-      - run: eas build --platform android --profile production --non-interactive --wait
+      - name: Fix folders
+        run: |
+          cp app.json/app.json package.json/app.json
+          cat > package.json/package.json <<'EOF'
+          {
+            "name": "arif-assistant",
+            "version": "1.0.0",
+            "main": "App.js",
+            "scripts": { "start": "expo start" },
+            "dependencies": {
+              "expo": "~51.0.0",
+              "expo-status-bar": "~1.12.1",
+              "react": "18.2.0",
+              "react-native": "0.74.2"
+            },
+            "devDependencies": { "@babel/core": "^7.24.0" },
+            "private": true
+          }
+          EOF
+      - name: Build
+        working-directory: package.json
+        run: |
+          npm install
+          npm install -g eas-cli
+          eas build --platform android --profile preview --non-interactive --local || eas build --platform android --profile preview --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-apk
+          path: package.json/*.apk

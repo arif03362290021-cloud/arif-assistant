@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Arif Assistant",
+    "slug": "arif-assistant",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "arifassistant",
+    "android": {
+      "package": "com.arif.assistant"
+    }
+  }
+}

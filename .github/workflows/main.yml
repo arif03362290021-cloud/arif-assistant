@@ -42,6 +42,7 @@ jobs:
               "version": "1.0.0",
               "orientation": "portrait",
               "scheme": "arifassistant",
+              "splash": { "backgroundColor": "#ffffff" },
               "android": { "package": "com.arif.assistant", "permissions": ["RECORD_AUDIO"] },
               "plugins": [[ "@react-native-voice/voice", { "microphonePermission": "Allow Arif Assistant to listen" } ]]
             }

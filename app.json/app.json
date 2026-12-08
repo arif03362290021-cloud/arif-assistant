@@ -1,51 +1,22 @@
-name: Build APK
-on:
-  workflow_dispatch:
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Fix folders
-        run: |
-          cp app.json/app.json package.json/app.json
-          cat > package.json/package.json <<'EOF'
-          {
-            "name": "arif-assistant",
-            "version": "1.0.0",
-            "main": "App.js",
-            "scripts": { "start": "expo start" },
-            "dependencies": {
-              "expo": "~51.0.0",
-              "expo-status-bar": "~1.12.1",
-              "react": "18.2.0",
-              "react-native": "0.74.2",
-              "@react-native-voice/voice": "3.2.4"
-            },
-            "devDependencies": { "@babel/core": "^7.24.0" },
-            "private": true
-          }
-          EOF
-          cat > package.json/eas.json <<'EOF'
-          {
-            "build": {
-              "preview": { "android": { "buildType": "apk" } },
-              "production": {}
-            }
-          }
-          EOF
-      - name: Build
-        working-directory: package.json
-        run: |
-          npm install
-          npm install -g eas-cli
-          eas build --platform android --profile preview --non-interactive
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-apk
-          path: package.json/*.apk
+{
+  "expo": {
+    "name": "Arif Assistant",
+    "slug": "arif-assistant",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "arifassistant",
+    "platforms": ["android"],
+    "android": {
+      "package": "com.arif.assistant",
+      "permissions": ["RECORD_AUDIO"]
+    },
+    "plugins": [
+      [
+        "@react-native-voice/voice",
+        {
+          "microphonePermission": "Allow Arif Assistant to listen for wake word"
+        }
+      ]
+    ]
+  }
+}
